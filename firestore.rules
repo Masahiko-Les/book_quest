@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// ブッククエストのデータの「決まりごと」
+// - 読めるのはログイン（匿名ログインを含む）した人だけ
+// - 投稿の「本を選ぶ」「読み終える」ができるのは投稿した本人だけ
+// - 本を届けられるのは、本人以外が「本を待っている（open）」投稿に対してだけ
+// - 文字数の上限は画面の入力欄と同じ。削除・書き換えはできない
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    match /quests/{questId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'title', 'body', 'status', 'chosen', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'kind', 'title', 'body', 'status', 'chosen', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && text(request.resource.data.name, 1, 20)
+        && request.resource.data.kind in ['悩み', '夢']
+        && text(request.resource.data.title, 1, 40)
+        && text(request.resource.data.body, 1, 2000)
+        && request.resource.data.status == 'open'
+        && request.resource.data.chosen == null
+        && request.resource.data.createdAt == request.time;
+
+      // この本を読む：open → reading（届いた本の中から選ぶ）
+      function choosing() {
+        return resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'chosen'])
+          && request.resource.data.status == 'reading'
+          && request.resource.data.chosen is string
+          && exists(/databases/$(database)/documents/quests/$(questId)/books/$(request.resource.data.chosen));
+      }
+      // 手紙を届ける：reading → done
+      function finishing() {
+        return resource.data.status == 'reading'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'review', 'letter'])
+          && request.resource.data.status == 'done'
+          && text(request.resource.data.review, 1, 1000)
+          && text(request.resource.data.letter, 1, 1000);
+      }
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && (choosing() || finishing());
+      allow delete: if false;
+
+      match /books/{bookId} {
+        allow create: if signedIn()
+          && get(/databases/$(database)/documents/quests/$(questId)).data.uid != request.auth.uid
+          && get(/databases/$(database)/documents/quests/$(questId)).data.status == 'open'
+          && request.resource.data.keys().hasOnly(['uid', 'title', 'author', 'by', 'reason', 'quote', 'createdAt'])
+          && request.resource.data.keys().hasAll(['uid', 'title', 'author', 'by', 'reason', 'quote', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && text(request.resource.data.title, 1, 80)
+          && text(request.resource.data.author, 1, 60)
+          && text(request.resource.data.by, 1, 20)
+          && text(request.resource.data.reason, 1, 600)
+          && text(request.resource.data.quote, 0, 80)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // 届いた本をまとめて読む（コレクショングループ）ため
+    match /{path=**}/books/{bookId} {
+      allow read: if signedIn();
+    }
+  }
+}

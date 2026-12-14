@@ -32,3 +32,22 @@ reference と docs のフォルダは消さないでください。
 - 一度に全部ではなく、「まずヘッダーと村の入口だけ」のように画面ごとに頼むと、ズレが少なくなります。
 - スクリーンショットを Claude Code に貼って「ここが違う」と伝えるのも効果的です。
 - 変更がうまくいったら、こまめに Git にコミットしておくと、失敗したときに戻せます。
+
+## 動かし方（フェーズ2以降）
+| コマンド | すること |
+|---|---|
+| `npm run dev` | 起動。`.env.local` がなければ「このブラウザだけに保存」版、あれば Firebase 版 |
+| `npm run emulators` | 手元の練習用 Firebase（エミュレーター）を起動。Java が必要 |
+| `npm run seed:emu` | 練習用 Firebase にサンプルの投稿を入れる |
+| `npm run dev:emu` | 練習用 Firebase につないで起動 |
+| `npm run test:rules` | データの決まりごと（`firestore.rules`）のテスト |
+
+Java が見つからないと言われたら、`export PATH=/opt/homebrew/opt/openjdk/bin:$PATH` を先に実行する。
+
+### 本物の Firebase につなぐ
+1. Firebase コンソールでプロジェクトを作る。
+2. 「Authentication」で**匿名**ログインを有効にする。
+3. 「Firestore Database」を作る。
+4. 「プロジェクトの設定」でウェブアプリを追加し、表示された値を `.env.example` をコピーした `.env.local` に入れる。
+5. `.firebaserc` の `demo-book-quest` を自分のプロジェクトIDに変え、`firebase deploy --only firestore:rules` でルールを反映する。
+6. Vercel に公開するときは、`.env.local` と同じ値を Vercel の環境変数にも入れる。

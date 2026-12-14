@@ -9,13 +9,13 @@ import { formPlainCls, rowCls } from "./formStyles";
 
 // 投稿フォーム（掲示板に紙を貼る）
 export default function PostDialog() {
-  const { dispatch, setDialog, toast } = useStore();
+  const { post, setDialog, toast } = useStore();
   const router = useRouter();
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    dispatch({ type: "post", kind: d.kind as Kind, name: d.name, title: d.title, body: d.body });
+    post({ kind: d.kind as Kind, name: d.name, title: d.title, body: d.body });
     setDialog(null);
     router.push("/board");
     toast("掲示板に紙を貼りました");

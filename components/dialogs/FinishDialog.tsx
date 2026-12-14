@@ -8,7 +8,7 @@ import { formPlainCls } from "./formStyles";
 
 // 読み終えたら：感想と感謝の手紙を書く
 export default function FinishDialog({ id }: { id: string }) {
-  const { state, dispatch, setDialog, toast } = useStore();
+  const { state, finish, setDialog, toast } = useStore();
   const router = useRouter();
   const q = state.quests.find((x) => x.id === id);
   const b = q?.books.find((x) => x.id === q.chosen);
@@ -17,7 +17,7 @@ export default function FinishDialog({ id }: { id: string }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    dispatch({ type: "finish", questId: q.id, review: d.review, letter: d.letter });
+    finish(q.id, d.review, d.letter);
     setDialog(null);
     router.push("/garden");
     toast("感謝の庭に花が咲きました");

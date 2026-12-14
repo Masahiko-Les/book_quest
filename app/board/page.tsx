@@ -14,7 +14,7 @@ const FILTERS: [Filter, string][] = [
 
 // 村の集会所
 export default function BoardPage() {
-  const { state, dispatch, setDialog } = useStore();
+  const { state, setFilter, setDialog } = useStore();
   const f = state.filter;
   const list = state.quests
     .filter((q) => q.status !== "done")
@@ -36,7 +36,7 @@ export default function BoardPage() {
           <button
             key={k}
             aria-pressed={f === k}
-            onClick={() => dispatch({ type: "filter", filter: k })}
+            onClick={() => setFilter(k)}
             className="min-h-10 cursor-pointer rounded-full border border-line bg-card px-3.5 py-1 text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
           >
             {label}

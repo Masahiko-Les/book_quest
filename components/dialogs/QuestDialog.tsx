@@ -10,13 +10,13 @@ import { bodyBoxCls, formCls, rowCls } from "./formStyles";
 
 // 投稿の詳細ダイアログ
 export default function QuestDialog({ id }: { id: string }) {
-  const { state, dispatch, setDialog, toast } = useStore();
+  const { state, choose: chooseBook, addBook, setDialog, toast } = useStore();
   const router = useRouter();
   const q = state.quests.find((x) => x.id === id);
   if (!q) return null;
 
   const choose = (bookId: string) => {
-    dispatch({ type: "choose", questId: q.id, bookId });
+    chooseBook(q.id, bookId);
     setDialog(null);
     router.push("/room");
     toast("読書の部屋に本を置きました");
@@ -26,7 +26,7 @@ export default function QuestDialog({ id }: { id: string }) {
     e.preventDefault();
     const f = e.currentTarget;
     const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
-    dispatch({ type: "addBook", questId: q.id, title: d.title, author: d.author, reason: d.reason, quote: d.quote, by: d.by });
+    addBook(q.id, { title: d.title, author: d.author, reason: d.reason, quote: d.quote, by: d.by });
     f.reset();
     toast("応援の一冊を届けました");
   };

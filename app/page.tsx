@@ -13,7 +13,7 @@ const FLOW = [
 
 // 村の入口
 export default function GatePage() {
-  const { state, dispatch, setDialog, toast } = useStore();
+  const { state, mode, reset, setDialog, toast } = useStore();
   const stats = [
     [state.quests.length, "掲示板のクエスト"],
     [state.quests.reduce((n, q) => n + q.books.length, 0), "届いた本"],
@@ -62,18 +62,23 @@ export default function GatePage() {
             </div>
           ))}
         </div>
-        <p className="note">
-          試作版です。掲示板の投稿・人物はサンプル（架空）です。あなたの操作はこのブラウザの中だけに保存されます。{" "}
-          <button
-            className="btn ghost !min-h-9 !px-3 !py-0.5 !text-[13px]"
-            onClick={() => {
-              dispatch({ type: "reset" });
-              toast("最初の状態に戻しました");
-            }}
-          >
-            最初の状態に戻す
-          </button>
-        </p>
+        {mode === "local" ? (
+          <p className="note">
+            試作版です。掲示板の投稿・人物はサンプル（架空）です。あなたの操作はこのブラウザの中だけに保存されます。{" "}
+            <button
+              className="btn ghost !min-h-9 !px-3 !py-0.5 !text-[13px]"
+              onClick={() => {
+                reset();
+                toast("最初の状態に戻しました");
+              }}
+            >
+              最初の状態に戻す
+            </button>
+          </p>
+        ) : (
+          // Firebase 版：投稿はみんなと共有されるので、注意書きを変え、リセットボタンは出さない
+          <p className="note">試作版です。掲示板に書いた内容は、村を訪れるほかの人にも表示されます。</p>
+        )}
         <p className="note pb-8">今つらくて誰かと話したいときは、身近な人や専門の相談窓口にも頼ってください。</p>
       </div>
     </>

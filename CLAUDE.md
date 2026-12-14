@@ -17,15 +17,17 @@
 - Next.js（App Router）+ TypeScript + Tailwind CSS
 - フォント：`next/font/google` で Zen Antique（見出し）と Zen Maru Gothic（本文 400/500/700）
 - フェーズ1はデータをブラウザの localStorage に保存（プロトタイプと同じ挙動）
-- フェーズ2で Supabase（DB・認証）に移行、Vercel にデプロイ
+- フェーズ2で Firebase（Firestore・Authentication の匿名ログイン）に移行（2026-12-14 ユーザー決定。当初案の Supabase から変更）、Vercel にデプロイ
+  - `.env.local` に Firebase の設定があれば Firebase、なければ localStorage で動く（`lib/firebase.ts`）
 
 ## 進め方（フェーズごとに止まってユーザーに確認する）
 1. **フェーズ1：見た目と動きの完全再現（localStorage）**
    - `docs/SPEC.md` の「画面」「データ」「操作の流れ」をすべて実装する。
    - 完了条件は SPEC 末尾の「再現チェックリスト」がすべて満たされていること。
-2. **フェーズ2：Supabase 化**（ユーザーの合図があってから）
-   - SPEC の「フェーズ2：データベース設計案」を土台に、ユーザーと相談して決める。
+2. **フェーズ2：Firebase 化**（実装済み）
+   - データの形とルールは SPEC の「フェーズ2：データベース設計」と `firestore.rules`。ルールを変えたら `npm run test:rules` を通す。
 3. **フェーズ3：安全対策**（専門家と相談しながら。勝手に仕様を決めない）
+   - 相談する項目の一覧は `docs/SAFETY.md`。決まったものから実装する。
 
 ## コードの方針
 - 小さく、読みやすく。コンポーネントは画面ごとに分ける（SPEC の「ファイル構成案」）。

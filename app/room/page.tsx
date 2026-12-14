@@ -12,14 +12,14 @@ const secCls = "mt-2.5 text-[22px] text-wine";
 
 // 読書の部屋（自分の投稿だけ）
 export default function RoomPage() {
-  const { state, dispatch, setDialog, toast } = useStore();
+  const { state, choose: chooseBook, setDialog, toast } = useStore();
   const mine = state.quests.filter((q) => q.mine);
   const reading = mine.filter((q) => q.status === "reading");
   const open = mine.filter((q) => q.status === "open");
   const done = mine.filter((q) => q.status === "done");
 
   const choose = (questId: string, bookId: string) => {
-    dispatch({ type: "choose", questId, bookId });
+    chooseBook(questId, bookId);
     window.scrollTo(0, 0);
     toast("読書の部屋に本を置きました");
   };

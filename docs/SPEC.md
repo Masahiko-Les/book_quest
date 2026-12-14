@@ -156,12 +156,20 @@ lib/
 ```
 - localStorage は初回描画のあとで読み込む（サーバー描画とのズレを避ける）。
 
-## 9. フェーズ2：データベース設計案（Supabase、仮）
-- `profiles`（id, 勇者名）
-- `quests`（id, user_id, kind, title, body, status, chosen_book_id, created_at）
-- `books`（id, quest_id, recommender_id, title, author, reason, quote, created_at）
-- `letters`（id, quest_id, review, letter, created_at）
-- 行単位のアクセス制限（RLS）：投稿・手紙の編集は本人だけ。閲覧範囲はユーザーと相談して決める。
+## 9. フェーズ2：データベース設計（Firebase、実装済み）
+- 認証：Firebase Authentication の**匿名ログイン**。画面を開くと自動でログインし、ブラウザごとに1人のユーザーになる（画面に新しい要素は増やさない）。
+- Firestore のデータ
+  - `quests/{questId}`：uid, name, kind, title, body, status, chosen, createdAt, review?, letter?
+  - `quests/{questId}/books/{bookId}`：uid, title, author, by, reason, quote, createdAt
+  - `mine` は保存せず「quest.uid がいまのユーザーか」で決める。`at` は createdAt から「月/日」を作る。
+- ブラウザに残すもの（`bookquest-v1-prefs`）：絞り込み・前回の勇者名・直前に咲いた花。
+- ルール（`firestore.rules`、テストは `tests/rules.test.mjs`）
+  - 読めるのはログインした人だけ。
+  - 投稿は自分の uid でだけ作れる。文字数の上限・必須は画面と同じ。
+  - 本を届けられるのは、本人以外が open の投稿にだけ。
+  - 「この本を読む」「手紙を届ける」は本人だけ。open → reading → done の順にしか進めない。
+  - 削除・書き換え（上以外）はできない。
+- Firebase 版では入口の注意書きを「試作版です。掲示板に書いた内容は、村を訪れるほかの人にも表示されます。」にし、「最初の状態に戻す」は出さない。
 
 ## 10. 再現チェックリスト（フェーズ1の完了条件）
 - [ ] 4画面とヘッダーが、プロトタイプと並べて見比べても同じに見える（ライト・ダーク両方、幅375pxと1280px）
