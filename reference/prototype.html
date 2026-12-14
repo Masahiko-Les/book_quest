@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブッククエスト 試作版</title>
+<meta name="claude:search" content="本で悩みや夢を応援し合う村の掲示板アプリの試作版。悩みや夢をクエストとして投稿すると、ほかの人が理由を添えて本を紹介し、投稿者は読み終えたら感想と感謝の手紙を返して、庭に花が咲く。読書SNSやお悩み相談掲示板に近い、物語仕立てのWebアプリ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b1215);--card:light-dark(#ffffff,#271b1f);--ink:light-dark(#2a1a1f,#f5ebe6);--sub:light-dark(#6b5559,#c4b0b3);--wine:light-dark(#7a1f3d,#a8365c);--wineInk:#fff6ef;--gold:#f2b81f;--leaf:light-dark(#3f7d4e,#6db37e);--line:light-dark(#ead9d0,#3d2b31);--paper:light-dark(#fdf1d8,#33262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Antique",serif;font-weight:400;line-height:1.15;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--wine);background:var(--wine);color:var(--wineInk);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--wine)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1a1f}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--wine);color:var(--wineInk);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:8px}
+.logo{font-family:"Zen Antique",serif;font-size:22px;color:var(--wineInk);text-decoration:none;margin-inline-end:auto}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:var(--wineInk);text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--gold);color:#2a1a1f;font-weight:700}
+</style>
+<header><div class="wrap">
+<a class="logo" href="#gate">BOOK QUEST</a>
+<nav>
+<a href="#gate" data-r="gate">村の入口</a>
+<a href="#board" data-r="board">村の集会所</a>
+<a href="#room" data-r="room">読書の部屋</a>
+<a href="#garden" data-r="garden">感謝の庭</a>
+</nav>
+</div></header>
+
+<style>
+section.view{display:none}section.view.on{display:block}
+.hero{background:var(--wine);color:var(--wineInk);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;padding-block:40px 0}
+.hero h1{font-size:clamp(34px,5.5vw,52px)}
+.hero p{max-width:34em;opacity:.92}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 32px}
+.hero .btn.ghost{color:var(--wineInk);border-color:var(--wineInk)}
+.hero svg{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:28px}
+.stats div{border-top:3px solid var(--gold);padding-top:8px}
+.stats b{display:block;font-family:"Zen Antique",serif;font-size:clamp(30px,5vw,44px);font-weight:400;color:var(--wine);line-height:1.1}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-bottom:40px}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.flow h3{font-size:20px;color:var(--wine);margin-bottom:6px}
+.flow p{margin:0;font-size:15px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:28px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-gate">
+<div class="hero"><div class="wrap">
+<div>
+<h1>あなたの物語に、<br>誰かの一冊を。</h1>
+<p>ここは本を大切にする王国「ブックキングダム」のはずれの村。集会所の掲示板に悩みや夢を書くと、村の勇者たちが理由をそえて一冊の本を届けてくれます。読み終えたら感想と感謝の手紙を返しましょう。庭に花がひとつ咲きます。</p>
+<div class="acts">
+<button class="btn gold" data-act="post">悩み・夢を書く</button>
+<a class="btn ghost" href="#board" style="text-decoration:none;display:inline-flex;align-items:center">掲示板を見る</a>
+</div>
+</div>
+<svg viewBox="0 0 520 360" role="img" aria-label="丘の上の集会所と、紙が貼られた掲示板、積まれた本と花">
+<circle cx="430" cy="70" r="38" fill="#f2b81f"/>
+<path d="M0 270 Q130 200 260 250 T520 230 V360 H0Z" fill="#5c1730"/>
+<path d="M0 310 Q160 260 300 300 T520 290 V360 H0Z" fill="#4a1226"/>
+<rect x="150" y="120" width="230" height="150" rx="8" fill="#a8683a"/>
+<rect x="162" y="132" width="206" height="126" rx="4" fill="#d9a46a"/>
+<rect x="140" y="110" width="250" height="16" rx="4" fill="#7c4a26"/>
+<rect x="170" y="270" width="14" height="60" fill="#7c4a26"/><rect x="346" y="270" width="14" height="60" fill="#7c4a26"/>
+<g fill="#fdf1d8"><rect x="176" y="144" width="56" height="48" rx="3" transform="rotate(-4 204 168)"/><rect x="242" y="140" width="60" height="54" rx="3"/><rect x="310" y="146" width="48" height="44" rx="3" transform="rotate(5 334 168)"/><rect x="190" y="202" width="64" height="46" rx="3" transform="rotate(3 222 225)"/><rect x="268" y="204" width="54" height="44" rx="3" transform="rotate(-3 295 226)"/></g>
+<g fill="#7a1f3d"><circle cx="204" cy="146" r="4"/><circle cx="272" cy="142" r="4"/><circle cx="334" cy="148" r="4"/><circle cx="222" cy="204" r="4"/><circle cx="295" cy="206" r="4"/></g>
+<g stroke="#c4a07a" stroke-width="3" stroke-linecap="round"><path d="M184 160h36M184 170h30M184 180h34"/><path d="M250 158h44M250 168h38M250 178h42"/><path d="M318 162h32M318 172h28"/><path d="M200 218h44M200 228h36"/><path d="M276 220h38M276 230h30"/></g>
+<g><rect x="40" y="286" width="86" height="16" rx="2" fill="#f2b81f"/><rect x="48" y="270" width="74" height="16" rx="2" fill="#3f7d4e"/><rect x="36" y="254" width="80" height="16" rx="2" fill="#fdf1d8"/><rect x="52" y="238" width="62" height="16" rx="2" fill="#d9a46a"/></g>
+<g><path d="M440 330v-46" stroke="#6db37e" stroke-width="4"/><g fill="#f2b81f"><circle cx="440" cy="272" r="10"/><circle cx="452" cy="282" r="10"/><circle cx="428" cy="282" r="10"/><circle cx="446" cy="294" r="10"/><circle cx="434" cy="294" r="10"/></g><circle cx="440" cy="285" r="7" fill="#7a1f3d"/>
+<path d="M480 336v-34" stroke="#6db37e" stroke-width="4"/><g fill="#fdf1d8"><circle cx="480" cy="294" r="8"/><circle cx="490" cy="302" r="8"/><circle cx="470" cy="302" r="8"/><circle cx="485" cy="311" r="8"/><circle cx="475" cy="311" r="8"/></g><circle cx="480" cy="303" r="5" fill="#f2b81f"/></g>
+</svg>
+</div></div>
+<div class="wrap">
+<div class="stats"><div><b id="s-q">0</b>掲示板のクエスト</div><div><b id="s-b">0</b>届いた本</div><div><b id="s-f">0</b>咲いた花</div></div>
+<div class="flow">
+<div><h3>1. 書き出す</h3><p>集会所の掲示板に、悩みや夢をできるだけ長めに書きます。</p></div>
+<div><h3>2. 一冊が届く</h3><p>村の勇者たちが「この本を、こういう理由で」と紹介してくれます。</p></div>
+<div><h3>3. 読む</h3><p>届いた本から一冊を選び、買うか図書館で借りて読みます。</p></div>
+<div><h3>4. 花が咲く</h3><p>感想と感謝の手紙を返すと、感謝の庭に花が咲きます。</p></div>
+</div>
+<p class="note">試作版です。掲示板の投稿・人物はサンプル（架空）です。あなたの操作はこのブラウザの中だけに保存されます。 <button class="btn ghost" data-act="reset" style="min-height:36px;padding:2px 12px;font-size:13px">最初の状態に戻す</button></p>
+<p class="note" style="padding-bottom:32px">今つらくて誰かと話したいときは、身近な人や専門の相談窓口にも頼ってください。</p>
+</div>
+</section>
+
+<style>
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:28px 16px}
+.top h2{font-size:clamp(30px,4.5vw,44px);color:var(--wine)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cork{background:light-dark(#d9a46a,#4a3322);border-radius:18px;padding:clamp(14px,3vw,28px);display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:40px}
+.q{background:var(--paper);border-radius:6px;padding:18px 16px 14px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;text-align:start;border:0;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.q:nth-child(3n+1){transform:rotate(-1deg)}.q:nth-child(3n+2){transform:rotate(.8deg)}
+.q::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--wine)}
+.q h3{font-size:21px}
+.q .ex{font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub)}
+.tag{font-size:13px;padding:1px 10px;border-radius:999px;background:var(--wine);color:var(--wineInk)}
+.tag.dream{background:var(--gold);color:#2a1a1f}
+.tag.mine{background:var(--leaf);color:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:30px;background:var(--paper);border-radius:8px}
+</style>
+<section class="view" id="v-board"><div class="wrap">
+<div class="top"><div><h2>村の集会所</h2><div class="note">掲示板の紙をひらくと、本で応援できます。</div></div><button class="btn" data-act="post">悩み・夢を書く</button></div>
+<div class="filters" id="filters"></div>
+<div class="cork" id="cork"></div>
+</div></section>
+
+<style>
+.room{display:grid;gap:18px;padding-bottom:40px}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px)}
+.rq h3{font-size:24px;margin:6px 0 12px}
+.book{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px dashed var(--line)}
+.cover{width:54px;height:76px;border-radius:3px 6px 6px 3px;position:relative;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+.book h4{margin:0;font-size:18px}
+.book .by{font-size:13px;color:var(--sub)}
+.book p{margin:6px 0}
+.book blockquote{margin:6px 0;padding:6px 12px;border-inline-start:3px solid var(--gold);font-size:15px;background:var(--paper);border-radius:0 8px 8px 0}
+.reading{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--paper);border-radius:14px;padding:16px}
+.reading .cover{width:72px;height:102px}
+h3.sec{font-size:22px;color:var(--wine);margin:10px 0 0}
+</style>
+<section class="view" id="v-room"><div class="wrap">
+<div class="top"><div><h2>読書の部屋</h2><div class="note">あなたのクエストに届いた本から一冊選んで、読み終えたら手紙を返しましょう。</div></div></div>
+<div class="room" id="room"></div>
+</div></section>
+
+<style>
+.garden{background:light-dark(#e9f2e4,#17251b);border-radius:22px;padding:clamp(14px,3vw,28px);display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:40px;min-height:260px;align-items:end}
+.fl{background:none;border:0;cursor:pointer;color:var(--ink);text-align:center;padding:6px;border-radius:14px}
+.fl:hover{background:light-dark(#d6e8cf,#213426)}
+.fl svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
+.fl span{font-size:13px;display:block;line-height:1.35}
+.fl .grow{transform-origin:50% 100%;animation:grow .9s ease-out}
+@keyframes grow{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+</style>
+<section class="view" id="v-garden"><div class="wrap">
+<div class="top"><div><h2>感謝の庭</h2><div class="note">本を読み終えて感謝の手紙が届くたびに、花がひとつ咲きます。花を押すと手紙が読めます。</div></div></div>
+<div class="garden" id="garden"></div>
+</div></section>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(30,10,18,.55)}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:20px 20px 0}
+.dh h3{font-size:26px}
+.x{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:20px}
+.db{padding:8px 20px 22px}
+.db .body{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:14px;margin:10px 0}
+form.f{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:2px solid var(--line)}
+form.f h4{margin:0;font-family:"Zen Antique",serif;font-weight:400;font-size:20px;color:var(--wine)}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;transition:transform .3s;z-index:20;max-width:calc(100% - 24px);text-align:center}
+#toast.on{transform:translateX(-50%)}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dt"></h3><button class="x" data-act="close" aria-label="閉じる">×</button></div><div class="db" id="dbody"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const K='bookquest-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const COL=['#7a1f3d','#3f7d4e','#2f5d8a','#b5602a','#5b3f8c','#1f6f6b','#9a3b6b'];
+const FCOL=['#f2b81f','#e8607a','#f08a3c','#b98be0','#ffffff','#6fb7e8','#f6d36b'];
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`};
+
+const seed=()=>({filter:'all',quests:[
+{id:'q1',mine:true,name:'あなた',kind:'悩み',title:'人前で話すのがこわい',body:'来月、職場で発表をすることになりました。昔から人前に立つと頭が真っ白になって、声も震えてしまいます。\n準備はしているのに、当日のことを考えるだけで眠れなくなります。うまく話せなくても大丈夫だと思えるようになりたいです。',at:'12/10',status:'open',chosen:null,books:[
+{id:'b1',title:'嫌われる勇気',author:'岸見一郎・古賀史健',by:'旅人ミナ',reason:'「人にどう見られるか」より「自分が何をしたいか」に目を向ける考え方が、哲学者と青年の対話でわかりやすく書かれています。発表がこわい気持ちを、少し違う角度から見られるかもしれません。',quote:''},
+{id:'b2',title:'モモ',author:'ミヒャエル・エンデ',by:'司書見習いトウマ',reason:'うまく話すことより、相手の話をじっくり聴くことの大切さが描かれた物語です。言葉が詰まっても、伝えたい気持ちがあれば十分なんだと思わせてくれました。',quote:''}]},
+{id:'q2',mine:false,name:'ハル',kind:'夢',title:'いつか小さな本屋を開きたい',body:'会社員をしながら、いつか地元に小さな本屋を開くのが夢です。でもお金のことや、本当に続けられるのかが不安で、一歩が踏み出せません。同じように夢に向かった人の話を読んでみたいです。',at:'12/12',status:'open',chosen:null,books:[
+{id:'b3',title:'ナミヤ雑貨店の奇蹟',author:'東野圭吾',by:'旅人ミナ',reason:'夢と現実の間で迷う人たちの手紙が、時間を越えてつながっていく物語です。迷っている時間そのものが無駄じゃないと感じられました。',quote:''}]},
+{id:'q3',mine:false,name:'ゆき',kind:'悩み',title:'転職したばかりで、自分に自信がない',body:'春に転職しました。前の職場ではできていたことが、新しい場所ではうまくいかず、毎日「自分はだめだ」と思ってしまいます。周りはみんな優しいのに、勝手に落ち込んでしまう自分が嫌です。',at:'12/13',status:'open',chosen:null,books:[]},
+{id:'q4',mine:false,name:'そら',kind:'悩み',title:'大切な人とうまく話せなくなった',body:'長く付き合ってきた友人と、ささいなことで気まずくなってしまいました。何を話せばいいのかわかりません。',at:'11/28',status:'done',chosen:'b4',review:'大切なものは目に見えない、という物語の芯が、友人との時間を思い出させてくれました。',letter:'紹介してくれてありがとうございます。読み終えてから、友人に短いメッセージを送ることができました。',books:[
+{id:'b4',title:'星の王子さま',author:'サン＝テグジュペリ',by:'吟遊詩人リク',reason:'時間をかけて関係を育てることについて、静かに考えさせてくれる本です。',quote:''}]}
+]});
+
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.quests))S=seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const Q=id=>S.quests.find(q=>q.id===id);
+const B=(q,id)=>q.books.find(b=>b.id===id);
+
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)};
+const cover=b=>`<div class="cover" style="background:${COL[hash(b.title)%COL.length]}"></div>`;
+const tag=q=>`<span class="tag ${q.kind==='夢'?'dream':''}">${esc(q.kind)}</span>${q.mine?'<span class="tag mine">あなた</span>':''}`;
+const bookHTML=(q,b,act)=>`<div class="book">${cover(b)}<div><h4>『${esc(b.title)}』</h4><div class="by">${esc(b.author)} ／ 紹介：${esc(b.by)}</div><p>${esc(b.reason)}</p>${b.quote?`<blockquote>${esc(b.quote)}</blockquote>`:''}${act||''}</div></div>`;
+
+function stats(){
+$('#s-q').textContent=S.quests.length;
+$('#s-b').textContent=S.quests.reduce((n,q)=>n+q.books.length,0);
+$('#s-f').textContent=S.quests.filter(q=>q.status==='done').length;
+}
+
+function board(){
+const fs=[['all','すべて'],['悩み','悩み'],['夢','夢'],['wait','本を待っている'],['mine','あなたの投稿']];
+$('#filters').innerHTML=fs.map(([k,l])=>`<button class="chip" data-act="filter" data-k="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('');
+const list=S.quests.filter(q=>q.status!=='done').filter(q=>S.filter==='all'||(S.filter==='mine'?q.mine:S.filter==='wait'?q.books.length===0:q.kind===S.filter));
+$('#cork').innerHTML=list.length?list.map(q=>`<button class="q" data-act="open" data-q="${q.id}"><div class="meta">${tag(q)}<span>${esc(q.at)}</span></div><h3>${esc(q.title)}</h3><div class="ex">${esc(q.body)}</div><div class="meta"><span>${esc(q.name)}</span><span>・届いた本 ${q.books.length}冊</span>${q.status==='reading'?'<span>・読書中</span>':''}</div></button>`).join(''):'<div class="empty">ここにはまだ紙が貼られていません。</div>';
+}
+
+function room(){
+const mine=S.quests.filter(q=>q.mine);
+const reading=mine.filter(q=>q.status==='reading'),open=mine.filter(q=>q.status==='open'),done=mine.filter(q=>q.status==='done');
+let h='';
+if(reading.length){h+='<h3 class="sec">いま読んでいる本</h3>'+reading.map(q=>{const b=B(q,q.chosen);return `<div class="rq"><div class="meta">${tag(q)}</div><h3>${esc(q.title)}</h3><div class="reading">${cover(b)}<div style="flex:1 1 200px"><h4 style="margin:0;font-size:20px">『${esc(b.title)}』</h4><div class="by note">${esc(b.author)} ／ 紹介：${esc(b.by)}</div></div><button class="btn" data-act="finish" data-q="${q.id}">読み終えた</button></div></div>`}).join('')}
+h+='<h3 class="sec">届いた本から選ぶ</h3>';
+h+=open.length?open.map(q=>`<div class="rq"><div class="meta">${tag(q)}<span>${esc(q.at)}</span></div><h3>${esc(q.title)}</h3>${q.books.length?q.books.map(b=>bookHTML(q,b,`<button class="btn ghost" data-act="choose" data-q="${q.id}" data-b="${b.id}">この本を読む</button>`)).join(''):'<p class="note">まだ本は届いていません。勇者たちが探してくれています。</p>'}</div>`).join(''):'<div class="rq"><p style="margin:0">本を待っているクエストはありません。</p><p><button class="btn" data-act="post">悩み・夢を書く</button></p></div>';
+if(done.length)h+=`<p class="note">読み終えたクエスト：${done.length}件（<a href="#garden">感謝の庭</a>で花になっています）</p>`;
+$('#room').innerHTML=h;
+}
+
+function flower(q,i){
+const c=FCOL[hash(q.id)%FCOL.length],n=5+hash(q.title)%4,r=16;
+let p='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n;p+=`<ellipse cx="${(60+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" rx="13" ry="9" transform="rotate(${(a*180/Math.PI).toFixed(0)} ${(60+Math.cos(a)*r).toFixed(1)} ${(50+Math.sin(a)*r).toFixed(1)})" fill="${c}" stroke="rgba(0,0,0,.12)"/>`}
+return `<svg viewBox="0 0 120 150" aria-hidden="true"><g class="${q.id===S.fresh?'grow':''}"><path d="M60 62 V146" stroke="#3f7d4e" stroke-width="5"/><path d="M60 110 Q40 96 30 104 Q44 118 60 114" fill="#5a9a63"/><path d="M60 124 Q82 110 92 118 Q78 132 60 128" fill="#5a9a63"/>${p}<circle cx="60" cy="50" r="10" fill="#7a1f3d"/></g></svg>`;
+}
+function garden(){
+const d=S.quests.filter(q=>q.status==='done');
+$('#garden').innerHTML=d.length?d.map((q,i)=>{const b=B(q,q.chosen);return `<button class="fl" data-act="flower" data-q="${q.id}">${flower(q,i)}<span>『${esc(b.title)}』</span><span class="note">${esc(q.name)}${q.mine?'（あなた）':''}</span></button>`}).join(''):'<div class="empty">まだ花は咲いていません。</div>';
+}
+
+const dlg=$('#dlg');
+function openDlg(t,h){$('#dt').textContent=t;$('#dbody').innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+
+function questDlg(id){
+const q=Q(id);
+let h=`<div class="meta">${tag(q)}<span>${esc(q.name)}</span><span>${esc(q.at)}</span></div><div class="body">${esc(q.body)}</div>`;
+h+=`<h4 style="font-family:'Zen Antique',serif;font-weight:400;font-size:20px;margin:14px 0 0">届いた本（${q.books.length}冊）</h4>`;
+h+=q.books.length?q.books.map(b=>bookHTML(q,b,q.mine&&q.status==='open'?`<button class="btn ghost" data-act="choose" data-q="${q.id}" data-b="${b.id}">この本を読む</button>`:'')).join(''):'<p class="note">まだ本は届いていません。最初の一冊を届けてみませんか。</p>';
+if(!q.mine&&q.status==='open')h+=`<form class="f" data-form="rec" data-q="${q.id}"><h4>本で応援する</h4><div class="row"><label>本のタイトル<input name="title" required maxlength="80"></label><label>著者<input name="author" maxlength="60"></label></div><label>この本をすすめる理由<textarea name="reason" required maxlength="600" placeholder="どんなところが、この人の力になりそうか"></textarea></label><label>心に残った一節（任意・短く）<input name="quote" maxlength="80"></label><label>あなたの勇者名<input name="by" required maxlength="20" value="${esc(S.hero||'')}"></label><button class="btn">この一冊を届ける</button></form>`;
+openDlg(q.title,h);
+}
+
+function postDlg(){
+openDlg('掲示板に紙を貼る',`<p class="note" style="margin-top:0">うまくまとめなくて大丈夫です。気持ちのままに、できれば長めに書いてみてください。</p><form class="f" data-form="post" style="border:0;padding:0;margin:0"><div class="row"><label>種類<select name="kind"><option>悩み</option><option>夢</option></select></label><label>名前（ニックネーム）<input name="name" required maxlength="20" value="あなた"></label></div><label>ひとことで<input name="title" required maxlength="40" placeholder="例：朝起きるのがつらい"></label><label>くわしく<textarea name="body" required maxlength="2000" style="min-height:180px"></textarea></label><button class="btn">掲示板に貼る</button></form>`);
+}
+
+function finishDlg(id){
+const q=Q(id),b=B(q,q.chosen);
+openDlg('読み終えたら',`<p style="margin-top:0">『${esc(b.title)}』を紹介してくれたのは <b>${esc(b.by)}</b> さんです。</p><form class="f" data-form="finish" data-q="${q.id}" style="border:0;padding:0;margin:0"><label>感想<textarea name="review" required maxlength="1000" placeholder="心に残ったこと、考えたこと"></textarea></label><label>${esc(b.by)}さんへの感謝の手紙<textarea name="letter" required maxlength="1000"></textarea></label><button class="btn gold">手紙を届ける</button></form>`);
+}
+
+function flowerDlg(id){
+const q=Q(id),b=B(q,q.chosen);
+openDlg(`『${b.title}』`,`<div class="meta">${tag(q)}<span>クエスト：${esc(q.title)}</span></div>${bookHTML(q,b,'')}<h4 style="font-family:'Zen Antique',serif;font-weight:400;font-size:20px;margin:10px 0 0">感想</h4><div class="body">${esc(q.review)}</div><h4 style="font-family:'Zen Antique',serif;font-weight:400;font-size:20px;margin:10px 0 0">${esc(b.by)}さんへの手紙</h4><div class="body" style="background:light-dark(#fff3c4,#3a3220)">${esc(q.letter)}<div style="text-align:end;margin-top:8px">${esc(q.name)}より</div></div>`);
+}
+
+function render(){stats();board();room();garden()}
+function route(){
+const v=location.hash.slice(1)||'gate';
+const ok=['gate','board','room','garden'].includes(v)?v:'gate';
+document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.r===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+window.scrollTo(0,0);
+}
+
+document.addEventListener('click',e=>{
+const t=e.target.closest('[data-act]');if(!t)return;
+const a=t.dataset.act,q=t.dataset.q;
+if(a==='close')dlg.close();
+else if(a==='open')questDlg(q);
+else if(a==='post')postDlg();
+else if(a==='filter'){S.filter=t.dataset.k;save();board()}
+else if(a==='choose'){const x=Q(q);x.chosen=t.dataset.b;x.status='reading';save();render();if(dlg.open)dlg.close();location.hash='room';route();toast('読書の部屋に本を置きました')}
+else if(a==='finish')finishDlg(q);
+else if(a==='flower')flowerDlg(q);
+else if(a==='reset'){S=seed();save();render();toast('最初の状態に戻しました')}
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+document.addEventListener('submit',e=>{
+e.preventDefault();
+const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.dataset.form==='rec'){const q=Q(f.dataset.q);S.hero=d.by.trim();q.books.push({id:uid(),title:d.title.trim(),author:d.author.trim()||'著者不明',by:S.hero,reason:d.reason.trim(),quote:d.quote.trim()});save();render();questDlg(q.id);toast('応援の一冊を届けました')}
+if(f.dataset.form==='post'){S.quests.unshift({id:uid(),mine:true,name:d.name.trim()||'あなた',kind:d.kind,title:d.title.trim(),body:d.body.trim(),at:today(),status:'open',chosen:null,books:[]});S.filter='all';save();render();dlg.close();location.hash='board';route();toast('掲示板に紙を貼りました')}
+if(f.dataset.form==='finish'){const q=Q(f.dataset.q);q.review=d.review.trim();q.letter=d.letter.trim();q.status='done';S.fresh=q.id;save();render();dlg.close();location.hash='garden';route();toast('感謝の庭に花が咲きました')}
+});
+
+window.addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>

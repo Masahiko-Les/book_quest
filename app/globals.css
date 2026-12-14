@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* デザイントークン（プロトタイプの :root と同じ値） */
+:root {
+  color-scheme: light dark;
+  --bg: #fffaf3;
+  --card: #ffffff;
+  --ink: #2a1a1f;
+  --sub: #6b5559;
+  --wine: #7a1f3d;
+  --wine-ink: #fff6ef;
+  --gold: #f2b81f;
+  --leaf: #3f7d4e;
+  --line: #ead9d0;
+  --paper: #fdf1d8;
+  --cork: #d9a46a;
+  --garden: #e9f2e4;
+  --garden-hover: #d6e8cf;
+  --letter: #fff3c4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1215;
+    --card: #271b1f;
+    --ink: #f5ebe6;
+    --sub: #c4b0b3;
+    --wine: #a8365c;
+    --leaf: #6db37e;
+    --line: #3d2b31;
+    --paper: #33262a;
+    --cork: #4a3322;
+    --garden: #17251b;
+    --garden-hover: #213426;
+    --letter: #3a3220;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-wine: var(--wine);
+  --color-wine-ink: var(--wine-ink);
+  --color-gold: var(--gold);
+  --color-leaf: var(--leaf);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-cork: var(--cork);
+  --color-garden: var(--garden);
+  --color-garden-hover: var(--garden-hover);
+  --color-letter: var(--letter);
+  --color-dark: #2a1a1f;
+  --font-antique: var(--font-zen-antique), serif;
+  --font-maru: var(--font-zen-maru), system-ui, sans-serif;
+  --animate-grow: grow 0.9s ease-out;
+}
+
+@keyframes grow {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@layer base {
+  *, ::before, ::after { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.7 var(--font-zen-maru), system-ui, sans-serif;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { font-family: var(--font-zen-antique), serif; font-weight: 400; line-height: 1.15; margin: 0; }
+  h4 { font-weight: 700; }
+  p { margin-block: 1em; }
+  button, input, textarea, select { font: inherit; font-size: 16px; }
+  label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
+  input, textarea, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  /* Tailwind のリセットで薄くなる入力欄の例文を、ブラウザ標準（プロトタイプと同じ）に戻す */
+  ::placeholder { color: revert; opacity: revert; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 3px solid var(--gold); outline-offset: 2px;
+  }
+  dialog::backdrop { background: rgba(30, 10, 18, 0.55); }
+}
+
+@layer components {
+  /* ボタン：通常（wine塗り）／ghost（枠線のみ）／gold */
+  .btn {
+    min-height: 44px; padding: 8px 18px; border-radius: 999px;
+    border: 2px solid var(--wine); background: var(--wine); color: var(--wine-ink);
+    font-weight: 700; cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: var(--wine); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #2a1a1f; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+  .note { font-size: 13px; color: var(--sub); }
+  .tag { font-size: 13px; padding: 1px 10px; border-radius: 999px; background: var(--wine); color: var(--wine-ink); }
+  .tag.dream { background: var(--gold); color: #2a1a1f; }
+  .tag.mine { background: var(--leaf); color: #fff; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--sub); }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 30px; background: var(--paper); border-radius: 8px; }
+  .sub-head { font-family: var(--font-zen-antique), serif; font-weight: 400; font-size: 20px; }
+}
+
+/* 動きを減らす設定のときはアニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
